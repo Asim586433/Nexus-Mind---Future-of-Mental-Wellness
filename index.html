@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Nexus Mind | Future of Mental Wellness</title>
+  <meta name="description" content="AI-enhanced psychiatry & immersive therapy. Futuristic mental health care with 3D visualization, telepresence, and evidence-based precision.">
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- GSAP + ScrollTrigger + Three.js (light) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #05070a;
+      color: #edeff2;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    /* futuristic gradient background */
+    .bg-aura {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 20% 30%, rgba(10, 20, 40, 1) 0%, rgba(2, 5, 12, 1) 100%);
+      z-index: -2;
+    }
+
+    canvas#bg-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    /* Glassmorphism core */
+    .glass-card, nav, .service-card, .why-card, .cta-block, .blog-card, .faq-item, .contact-card, .form-card {
+      background: rgba(15, 25, 45, 0.45);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(80, 180, 220, 0.25);
+      border-radius: 2rem;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.3), 0 0 0 0.5px rgba(0, 255, 255, 0.1) inset;
+      transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    }
+
+    .glass-card:hover {
+      border-color: rgba(0, 255, 255, 0.6);
+      box-shadow: 0 25px 40px rgba(0, 180, 255, 0.2);
+      transform: translateY(-6px);
+    }
+
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    /* nav */
+    nav {
+      position: sticky;
+      top: 20px;
+      margin: 20px auto;
+      width: 90%;
+      max-width: 1300px;
+      z-index: 1000;
+      border-radius: 3rem;
+      padding: 0.8rem 2rem;
+      background: rgba(8, 15, 28, 0.65);
+      backdrop-filter: blur(18px);
+    }
+    .nav-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #aaffff, #4c9aff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: -0.02em;
+    }
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+    }
+    .nav-links a {
+      color: #d1e3ff;
+      font-weight: 500;
+      text-decoration: none;
+      transition: 0.2s;
+      font-size: 1rem;
+    }
+    .nav-links a:hover, .nav-link.active {
+      color: #6efff0;
+      text-shadow: 0 0 6px cyan;
+    }
+    .btn-neon {
+      background: linear-gradient(90deg, #0a6cff, #00c3ff);
+      border: none;
+      padding: 0.6rem 1.6rem;
+      border-radius: 2rem;
+      font-weight: bold;
+      color: white;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 0 12px rgba(0, 180, 255, 0.5);
+    }
+    .btn-neon:hover {
+      transform: scale(1.02);
+      box-shadow: 0 0 22px #00ccff;
+    }
+
+    /* typography */
+    h1, h2, h3 {
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .glow-text {
+      text-shadow: 0 0 10px rgba(0, 255, 255, 0.6);
+    }
+    .section-title {
+      font-size: 3rem;
+      margin-bottom: 2rem;
+      background: linear-gradient(120deg, #ffffff, #90e0ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* hero */
+    .hero {
+      min-height: 90vh;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 3rem;
+    }
+    .hero-content {
+      flex: 1;
+    }
+    .hero-3d {
+      flex: 1;
+      height: 400px;
+      position: relative;
+    }
+    .badge-future {
+      background: rgba(0, 255, 255, 0.15);
+      border-radius: 3rem;
+      padding: 0.3rem 1rem;
+      display: inline-block;
+      font-size: 0.8rem;
+      border: 1px solid cyan;
+      margin-bottom: 1rem;
+    }
+    .hero h1 {
+      font-size: 4rem;
+      line-height: 1.2;
+    }
+    .hero p {
+      font-size: 1.2rem;
+      opacity: 0.85;
+      margin: 1.5rem 0;
+    }
+
+    /* grids */
+    .services-grid, .why-grid, .blog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      margin: 3rem 0;
+    }
+    .service-card, .why-card, .blog-card {
+      padding: 2rem;
+      transition: 0.3s;
+    }
+    .service-card i, .why-card i {
+      font-size: 2.5rem;
+      background: linear-gradient(45deg, #6efff0, #3a86ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 1rem;
+    }
+
+    /* parallax sections */
+    .parallax-section {
+      position: relative;
+      overflow: hidden;
+      margin: 5rem 0;
+      border-radius: 2rem;
+    }
+    .cta-block {
+      padding: 4rem;
+      text-align: center;
+      background: rgba(0, 20, 40, 0.6);
+      backdrop-filter: blur(20px);
+    }
+    button, .btn-outline-future {
+      background: transparent;
+      border: 1.5px solid #0af;
+      padding: 0.8rem 2rem;
+      border-radius: 3rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: white;
+      transition: 0.2s;
+    }
+    button:hover, .btn-outline-future:hover {
+      background: #0af;
+      box-shadow: 0 0 12px #0af;
+      color: #000;
+    }
+
+    /* forms */
+    input, textarea, select {
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(0, 255, 255, 0.4);
+      border-radius: 1.5rem;
+      padding: 0.9rem 1.2rem;
+      color: white;
+      width: 100%;
+      font-family: inherit;
+    }
+    .contact-duo {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+    footer {
+      margin-top: 5rem;
+      padding: 3rem 0;
+      border-top: 1px solid rgba(0, 255, 255, 0.2);
+      text-align: center;
+    }
+    .hidden-page {
+      display: none;
+    }
+    .active-page {
+      display: block;
+      animation: fadeUp 0.6s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 800px) {
+      .hero h1 { font-size: 2.8rem; }
+      .contact-duo { grid-template-columns: 1fr; }
+      .nav-links { gap: 1rem; flex-wrap: wrap; justify-content: center; }
+      .section-title { font-size: 2.2rem; }
+    }
+
+    .scroll-reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 0.8s ease;
+    }
+    .scroll-reveal.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-aura"></div>
+  <canvas id="bg-canvas"></canvas>
+
+  <nav>
+    <div class="nav-flex container" style="padding:0;">
+      <div class="logo">⟁ NEXUS MIND</div>
+      <div class="nav-links">
+        <a href="#" data-page="home" class="nav-link active">Home</a>
+        <a href="#" data-page="about" class="nav-link">Horizon</a>
+        <a href="#" data-page="services" class="nav-link">Services</a>
+        <a href="#" data-page="resources" class="nav-link">Insights</a>
+        <a href="#" data-page="contact" class="nav-link">Connect</a>
+        <a href="#" data-page="book" class="btn-neon book-trigger">⟁ Book Session</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="app">
+    <!-- HOME PAGE (futuristic) -->
+    <div id="home-page" class="active-page">
+      <div class="container hero">
+        <div class="hero-content scroll-reveal">
+          <div class="badge-future">⚡ AI-Enhanced Psychiatry • 2026</div>
+          <h1>Neural <span class="glow-text">Wellness</span><br>Redefining Mental Health</h1>
+          <p>Immersive therapy, neuro-adaptive support & confidential care — experience the next generation of mental wellness.</p>
+          <button class="btn-neon book-trigger" style="margin-right: 1rem;">⟁ Book Neural Session</button>
+          <button class="btn-outline-future" data-page="contact" onclick="showPageStatic('contact')">Explore Interface</button>
+        </div>
+        <div class="hero-3d" id="three-hero"></div>
+      </div>
+
+      <!-- Services Preview (glassmorphic) -->
+      <div class="container scroll-reveal">
+        <h2 class="section-title">⟁ cognitive suites</h2>
+        <div class="services-grid">
+          <div class="service-card"><i class="fas fa-brain"></i><h3>Neuro-Vision Therapy</h3><p>AI-assisted individual sessions with real-time biofeedback.</p></div>
+          <div class="service-card"><i class="fas fa-microchip"></i><h3>Psychiatry 2.0</h3><p>Precision medication management & genomic insights.</p></div>
+          <div class="service-card"><i class="fas fa-waveform"></i><h3>Anxiety / Depression</h3><p>Deep learning–informed protocols for lasting change.</p></div>
+          <div class="service-card"><i class="fas fa-vr-cardboard"></i><h3>Trauma Integration</h3><p>Extended reality (XR) trauma therapy & somatic work.</p></div>
+          <div class="service-card"><i class="fas fa-globe"></i><h3>Telepresence Nexus</h3><p>Holographic-like online sessions, anywhere.</p></div>
+        </div>
+      </div>
+
+      <!-- Why choose + parallax glow -->
+      <div class="container parallax-section scroll-reveal">
+        <div class="why-grid">
+          <div class="why-card"><i class="fas fa-shield-alt"></i><h3>Quantum Privacy</h3><p>End-to-end encrypted, HIPAA + blockchain audit logs.</p></div>
+          <div class="why-card"><i class="fas fa-chart-line"></i><h3>Predictive Insights</h3><p>Data-driven wellness trends & early alerts.</p></div>
+          <div class="why-card"><i class="fas fa-infinity"></i><h3>24/7 AI Companion</h3><p>On-demand support between sessions.</p></div>
+          <div class="why-card"><i class="fas fa-hand-sparkles"></i><h3>Human + AI synergy</h3><p>Top clinicians and advanced tools combined.</p></div>
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <div class="container scroll-reveal">
+        <div class="cta-block">
+          <h2 style="font-size: 2.5rem;">Activate your mental clarity</h2>
+          <p style="margin: 1rem 0;">Start your journey with a 15-min neuroconsultation.</p>
+          <button class="btn-neon book-trigger">⟁ Book Now →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABOUT (Horizon) page -->
+    <div id="about-page" class="hidden-page container">
+      <div class="scroll-reveal" style="margin: 4rem 0;">
+        <h1 class="section-title">⟁ Our Mission: Neuro-Humanity</h1>
+        <p style="font-size: 1.3rem;">We fuse evidence-based psychiatry with advanced computational neuroscience. Our vision is to make mental health care predictive, personalized, and accessible across dimensions — physical and digital.</p>
+        <div class="glass-card" style="margin: 2rem 0; padding: 2rem;">
+          <h3>✦ Dr. Aliya Voss, MD, PhD — Director of Neural Therapeutics</h3>
+          <p>With 12+ years in computational psychiatry and trauma recovery, Dr. Voss leads a team of next-gen clinicians who believe in radical empathy and innovation. “Every mind is a universe — we’re building the bridge.”</p>
+        </div>
+        <div class="glass-card" style="padding: 2rem;">
+          <h3>✦ Core Values</h3>
+          <p>Radical transparency, encrypted confidentiality, and holistic neurodiversity inclusion. Our platform is built for the future — but grounded in human connection.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SERVICES detailed -->
+    <div id="services-page" class="hidden-page container">
+      <h1 class="section-title">⟁ Full Neural Spectrum</h1>
+      <div class="services-grid">
+        <div class="service-card"><i class="fas fa-user-astronaut"></i><h3>Individual Neurotherapy</h3><p><strong>Who:</strong> Adults seeking deep transformation.<br><strong>Benefits:</strong> Brainwave entrainment, personalized pathways.</p><button class="btn-neon book-trigger" style="margin-top:1rem;">Book</button></div>
+        <div class="service-card"><i class="fas fa-dna"></i><h3>Precision Psychiatry</h3><p><strong>Who:</strong> Complex cases needing medication optimization.<br><strong>Benefits:</strong> Pharmacogenomics, continuous monitoring.</p><button class="btn-neon book-trigger">Book</button></div>
+        <div class="service-card"><i class="fas fa-heartbeat"></i><h3>Anxiety Decode</h3><p><strong>Who:</strong> Panic, OCD, GAD.<br><strong>Benefits:</strong> VR exposure, CBT-i, real-time biofeedback.</p><button class="btn-neon book-trigger">Book</button></div>
+        <div class="service-card"><i class="fas fa-cloud-moon"></i><h3>Depression Reboot</h3><p><strong>Who:</strong> Persistent low mood, anhedonia.<br><strong>Benefits:</strong> rTMS protocols, lifestyle AI coaching.</p><button class="btn-neon book-trigger">Book</button></div>
+        <div class="service-card"><i class="fas fa-meteor"></i><h3>Trauma & PTSD (XR)</h3><p><strong>Who:</strong> Survivors of trauma.<br><strong>Benefits:</strong> Immersive reprocessing, safety-first simulations.</p><button class="btn-neon book-trigger">Book</button></div>
+        <div class="service-card"><i class="fas fa-satellite-dish"></i><h3>Nexus Online Therapy</h3><p><strong>Who:</strong> Global clients.<br><strong>Benefits:</strong> Holographic presence, encrypted 4K sessions.</p><button class="btn-neon book-trigger">Book</button></div>
+      </div>
+    </div>
+
+    <!-- RESOURCES + FAQ + Blog -->
+    <div id="resources-page" class="hidden-page container">
+      <h1 class="section-title">⟁ Neuro-Insights & FAQ</h1>
+      <div class="faq-item glass-card" style="margin-bottom: 1rem;"><strong>⚡ Do you accept neuro-insurance?</strong><br>We work with major insurers and offer transparent out-of-network billing.</div>
+      <div class="faq-item glass-card" style="margin-bottom: 1rem;"><strong>🌐 How immersive are online sessions?</strong><br>Our telepresence platform offers interactive 3D environments and real-time emotion mapping.</div>
+      <div class="faq-item glass-card" style="margin-bottom: 1rem;"><strong>🔒 Is my data secure?</strong><br>Quantum-level encryption, no third-party data sharing. HIPAA & GDPR compliant.</div>
+      <div class="faq-item glass-card" style="margin-bottom: 2rem;"><strong>⚡ How to book?</strong><br>Click "Book Session" – you’ll receive a scheduling link within 2 hours.</div>
+      <h2 class="section-title" style="font-size: 2rem;">⟁ Neural Blog</h2>
+      <div class="blog-grid">
+        <div class="blog-card"><i class="fas fa-chart-simple"></i><h3>Managing Anxiety in a Hyperconnected Era</h3><p>Digital minimalism meets neurofeedback.</p><a href="#" style="color:#0af;">Read →</a></div>
+        <div class="blog-card"><i class="fas fa-brain-circuit"></i><h3>Signs Your Brain Needs a Reset</h3><p>Burnout, attention residue, and how therapy rewires.</p><a href="#" style="color:#0af;">Read →</a></div>
+        <div class="blog-card"><i class="fas fa-robot"></i><h3>How AI Improves Mental Health Outcomes</h3><p>Predictive analytics and personalized care plans.</p><a href="#" style="color:#0af;">Read →</a></div>
+      </div>
+    </div>
+
+    <!-- CONTACT + INTAKE dual -->
+    <div id="contact-page" class="hidden-page container">
+      <div class="contact-duo">
+        <div class="glass-card" style="padding:2rem;">
+          <h3>⟁ Neural Concierge</h3>
+          <p><i class="fas fa-phone-alt"></i> +1 (888) 990-2026</p>
+          <p><i class="fas fa-envelope"></i> hello@nexusmind.future</p>
+          <p><i class="fas fa-map-pin"></i> 3120 Quantum Loop, Austin, TX — Virtual HQ</p>
+          <p><i class="fas fa-clock"></i> 24/7 digital intake, live support M-F 9am-9pm EST</p>
+          <div class="map-placeholder" style="background: #0a1428; border-radius: 1.5rem; padding:1rem; text-align:center; margin-top:1rem;">⟁ [Interactive 3D Map] — Nexus Spatial HQ</div>
+        </div>
+        <div class="glass-card" style="padding:2rem;">
+          <h3>⟁ Secure Intake Form</h3>
+          <form id="future-contact-form">
+            <input type="text" placeholder="Full Neural ID (Name)" required id="fname"><br><br>
+            <input type="email" placeholder="Quantum Email" required id="femail"><br><br>
+            <input type="tel" placeholder="Contact Frequency"><br><br>
+            <textarea rows="3" placeholder="Message / Inquiry (encrypted)"></textarea><br><br>
+            <button type="submit" class="btn-neon">⟁ Transmit Inquiry</button>
+            <p id="contact-feedback" style="margin-top: 1rem;"></p>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOOK page minimal -->
+    <div id="book-page" class="hidden-page container">
+      <div class="glass-card" style="max-width: 600px; margin: 3rem auto; padding:2rem;">
+        <h2 class="section-title" style="font-size: 2rem;">⟁ Book Neural Session</h2>
+        <form id="booking-form-future">
+          <input type="text" placeholder="Full name" required id="bookname"><br><br>
+          <input type="email" placeholder="Email" required id="bookemail"><br><br>
+          <select>
+            <option>Individual Neurotherapy</option><option>Precision Psychiatry</option><option>Anxiety/Depression Suite</option><option>Trauma XR</option>
+          </select><br><br>
+          <textarea placeholder="Preferred time & notes (confidential)"></textarea><br><br>
+          <button type="submit" class="btn-neon">⟁ Request Booking</button>
+          <p id="book-feedback-future"></p>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>⟁ NEXUS MIND — transcending mental health care | © 2026 | <a href="#" id="privacy-future" style="color:#0af;">Quantum Privacy</a></p>
+    </div>
+  </footer>
+
+  <script>
+    // 3D Background + Hero interactive
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('bg-canvas'), alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(window.devicePixelRatio);
+    
+    const geometry = new THREE.TorusKnotGeometry(1.2, 0.35, 200, 32, 3, 4);
+    const material = new THREE.MeshStandardMaterial({ color: 0x00aaff, emissive: 0x004466, roughness: 0.3, metalness: 0.8 });
+    const knot = new THREE.Mesh(geometry, material);
+    const group = new THREE.Group();
+    group.add(knot);
+    
+    const particlesGeo = new THREE.BufferGeometry();
+    const particleCount = 1500;
+    const positions = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount; i++) {
+      positions[i*3] = (Math.random() - 0.5) * 100;
+      positions[i*3+1] = (Math.random() - 0.5) * 60;
+      positions[i*3+2] = (Math.random() - 0.5) * 80 - 40;
+    }
+    particlesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const particleMat = new THREE.PointsMaterial({ color: 0x88aaff, size: 0.12, transparent: true, opacity: 0.5 });
+    const particles = new THREE.Points(particlesGeo, particleMat);
+    scene.add(particles);
+    scene.add(group);
+    
+    const light = new THREE.PointLight(0x2266ff, 1);
+    light.position.set(5, 5, 8);
+    scene.add(light);
+    const ambient = new THREE.AmbientLight(0x111122);
+    scene.add(ambient);
+    camera.position.z = 8;
+    camera.position.y = 1;
+    
+    let time = 0;
+    function animate3D() {
+      requestAnimationFrame(animate3D);
+      time += 0.008;
+      knot.rotation.x = time * 0.6;
+      knot.rotation.y = time * 0.8;
+      group.rotation.y = time * 0.2;
+      particles.rotation.y = time * 0.05;
+      renderer.render(scene, camera);
+    }
+    animate3D();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+    
+    // GSAP Scroll triggers
+    gsap.registerPlugin(ScrollTrigger);
+    document.querySelectorAll('.scroll-reveal').forEach(el => {
+      gsap.fromTo(el, { autoAlpha: 0, y: 60 }, { duration: 1, y: 0, autoAlpha: 1, scrollTrigger: { trigger: el, start: "top 85%", toggleActions: "play none none reverse" } });
+    });
+    
+    // SPA routing
+    function showPageStatic(pageId) {
+      ['home','about','services','resources','contact','book'].forEach(p => {
+        const el = document.getElementById(`${p}-page`);
+        if(el) { el.classList.add('hidden-page'); el.classList.remove('active-page'); }
+      });
+      const active = document.getElementById(`${pageId}-page`);
+      if(active) { active.classList.remove('hidden-page'); active.classList.add('active-page'); }
+      document.querySelectorAll('.nav-link').forEach(link => {
+        const linkPage = link.getAttribute('data-page');
+        if(linkPage === pageId) link.classList.add('active');
+        else link.classList.remove('active');
+      });
+      window.scrollTo(0,0);
+    }
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const page = link.getAttribute('data-page');
+        if(page) showPageStatic(page);
+      });
+    });
+    document.querySelectorAll('.book-trigger').forEach(btn => btn.addEventListener('click', () => showPageStatic('book')));
+    
+    // Forms demo
+    document.getElementById('future-contact-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('contact-feedback').innerHTML = '<span style="color:#0af;">✓ Encrypted message transmitted. Our AI concierge will respond within 2 hours.</span>';
+      e.target.reset();
+      setTimeout(() => document.getElementById('contact-feedback').innerHTML = '', 5000);
+    });
+    document.getElementById('booking-form-future')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('book-feedback-future').innerHTML = '<span style="color:#0af;">⟁ Booking request received. You will receive a confirmation with a secure video link.</span>';
+      e.target.reset();
+      setTimeout(() => document.getElementById('book-feedback-future').innerHTML = '', 5000);
+    });
+    // privacy dummy
+    document.getElementById('privacy-future')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      alert("⟁ Nexus Privacy: End-to-end encryption, no data sale, quantum-safe protocols. Full policy available upon request.");
+    });
+  </script>
+</body>
+</html>
